@@ -7,6 +7,7 @@ import type {
   ScanError,
   SuggestionKind,
 } from './types/scan'; // Values that need a readable name on screen
+import type { LibraryError } from './types/library'; // Library failures shown on screen
 
 // CONSTANTS
 export const FORMAT_LABELS: Record<ExecutableFormat, string> = {
@@ -68,3 +69,42 @@ export const SCAN_ERROR_LABELS: Record<ScanError['kind'], string> = {
   unsupportedFile: 'Arrastra una carpeta o un archivo .exe.',
   internal: 'Error interno del escáner.',
 };
+
+export const LIBRARY_ERROR_LABELS: Record<Exclude<LibraryError['kind'], 'scan'>, string> = {
+  database: 'Error en la base de datos de la biblioteca.',
+  filesystem: 'Error al leer o escribir en el disco.',
+  folderNotFound: 'No se encontró la carpeta.',
+  notAFolder: 'La ruta no es una carpeta.',
+  folderAlreadyAdded: 'Esa carpeta ya está en la biblioteca.',
+  defaultFolderCannotBeRemoved: 'La carpeta predeterminada de WinProton no se puede quitar.',
+  noGameExecutable: 'No se encontró un ejecutable de juego. Arrastra directamente el .exe del juego.',
+  installerOnly:
+    'Esta carpeta contiene un instalador, no un juego instalado. Instálalo primero (de preferencia en C:\\WinProton\\Games) y luego arrastra la carpeta instalada.',
+};
+
+// FUNCTIONS
+// Turns whatever a Rust command rejected with into a readable message
+export function describeError(error: unknown): string {
+  if (!error || typeof error !== 'object' || !('kind' in error)) {
+    return String(error);
+  }
+
+  const failure = error as LibraryError | ScanError;
+
+  // Scan errors arrive on their own or wrapped by the library
+  if (failure.kind === 'scan') {
+    return describeError(failure.error);
+  }
+
+  if (failure.kind === 'internal') {
+    return `${SCAN_ERROR_LABELS.internal} ${failure.message}`;
+  }
+
+  if (failure.kind === 'database' || failure.kind === 'filesystem') {
+    return `${LIBRARY_ERROR_LABELS[failure.kind]} ${failure.message}`;
+  }
+
+  return failure.kind in LIBRARY_ERROR_LABELS
+    ? LIBRARY_ERROR_LABELS[failure.kind as keyof typeof LIBRARY_ERROR_LABELS]
+    : SCAN_ERROR_LABELS[failure.kind as keyof typeof SCAN_ERROR_LABELS];
+}
