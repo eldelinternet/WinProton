@@ -1,49 +1,82 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
+import { useEffect, useState } from 'react'; // Component state and the drag and drop subscription
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+import { getCurrentWebview } from '@tauri-apps/api/webview'; // Native drag and drop events with real file paths
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+import { ScanReportView } from './components/ScanReportView'; // Renders the scan result
+import { SCAN_ERROR_LABELS } from './labels'; // Readable scan error messages
+import { scanPath } from './services/scanner'; // Calls the Rust scanner
+import type { ScanError, ScanReport } from './types/scan'; // Shapes of the scan result
+import './App.css'; // Application styles
+
+// TYPES
+type ScanState =
+  | { status: 'idle' }
+  | { status: 'scanning'; path: string }
+  | { status: 'done'; report: ScanReport }
+  | { status: 'failed'; message: string };
+
+// FUNCTIONS
+// Turns whatever the scanner rejected with into a readable message
+function describeError(error: unknown): string {
+  const scanError = error as ScanError;
+
+  if (scanError && typeof scanError === 'object' && 'kind' in scanError) {
+    return scanError.kind === 'internal'
+      ? `${SCAN_ERROR_LABELS.internal} ${scanError.message}`
+      : SCAN_ERROR_LABELS[scanError.kind];
   }
 
+  return String(error);
+}
+
+// ENTRY POINT
+// Main window: drop a game folder or executable to scan it
+function App() {
+  const [scanState, setScanState] = useState<ScanState>({ status: 'idle' });
+  const [isDragging, setIsDragging] = useState(false);
+
+  // Listen to native drag and drop while the window is open
+  useEffect(() => {
+    const unlisten = getCurrentWebview().onDragDropEvent(async (event) => {
+      if (event.payload.type === 'enter' || event.payload.type === 'over') {
+        setIsDragging(true);
+
+        return;
+      }
+
+      setIsDragging(false);
+
+      // Only the first dropped item is scanned
+      if (event.payload.type !== 'drop' || event.payload.paths.length === 0) {
+        return;
+      }
+
+      const path = event.payload.paths[0];
+      setScanState({ status: 'scanning', path });
+
+      try {
+        setScanState({ status: 'done', report: await scanPath(path) });
+      } catch (error) {
+        setScanState({ status: 'failed', message: describeError(error) });
+      }
+    });
+
+    return () => {
+      unlisten.then((stopListening) => stopListening());
+    };
+  }, []);
+
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
+    <main className={isDragging ? 'app dragging' : 'app'}>
+      <header>
+        <h1>WinProton</h1>
+        <p className="muted">Arrastra la carpeta de un juego o su .exe para analizarlo</p>
+      </header>
 
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
+      {scanState.status === 'idle' && <div className="dropzone">Suelta aquí una carpeta o un .exe</div>}
+      {scanState.status === 'scanning' && <div className="dropzone">Analizando {scanState.path}…</div>}
+      {scanState.status === 'failed' && <div className="dropzone error">{scanState.message}</div>}
+      {scanState.status === 'done' && <ScanReportView report={scanState.report} />}
     </main>
   );
 }

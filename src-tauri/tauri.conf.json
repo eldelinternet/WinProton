@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "winproton",
+  "productName": "WinProton",
   "version": "0.1.0",
   "identifier": "io.github.eldelinternet.winproton",
   "build": {
@@ -12,9 +12,9 @@
   "app": {
     "windows": [
       {
-        "title": "winproton",
-        "width": 800,
-        "height": 600
+        "title": "WinProton",
+        "width": 960,
+        "height": 720
       }
     ],
     "security": {
