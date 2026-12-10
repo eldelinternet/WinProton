@@ -1,6 +1,6 @@
 //! Walks a game folder: finds executables, changes already applied and protection files.
 
-use std::fs; // Reading proxy libraries and file sizes
+use std::fs; // Reading proxy libraries
 use std::path::Path; // Paths inside the scanned folder
 
 use memchr::memmem; // Fast byte search for library signatures
@@ -144,6 +144,8 @@ pub fn scan_folder(root: &Path, preferred: Option<&Path>) -> ScanReport {
     let mut existing_changes: Vec<ExistingChange> = Vec::new();
     let mut copy_protection: Vec<ProtectionFinding> = Vec::new();
     let mut skipped: Vec<SkippedFile> = Vec::new();
+    let mut total_size_bytes: u64 = 0;
+    let mut file_count: u64 = 0;
 
     // Visit every file up to the depth limit
     for entry in WalkDir::new(root).max_depth(MAX_SCAN_DEPTH) {
@@ -166,6 +168,11 @@ pub fn scan_folder(root: &Path, preferred: Option<&Path>) -> ScanReport {
         if !entry.file_type().is_file() {
             continue;
         }
+
+        // Count every file towards the folder size; an unreadable size counts as zero
+        let size = entry.metadata().map(|metadata| metadata.len()).unwrap_or(0);
+        total_size_bytes += size;
+        file_count += 1;
 
         let path = entry.path();
         let relative = relative_path(root, path);
@@ -200,10 +207,6 @@ pub fn scan_folder(root: &Path, preferred: Option<&Path>) -> ScanReport {
         }
 
         // Executables larger than the limit are skipped with a reason instead of read
-        let size = fs::metadata(path)
-            .map(|metadata| metadata.len())
-            .unwrap_or(0);
-
         if size > executable::MAX_EXECUTABLE_BYTES {
             skipped.push(SkippedFile {
                 path: relative,
@@ -234,6 +237,8 @@ pub fn scan_folder(root: &Path, preferred: Option<&Path>) -> ScanReport {
 
     ScanReport {
         root: root.to_string_lossy().to_string(),
+        total_size_bytes,
+        file_count,
         main_executable,
         executables,
         existing_changes,

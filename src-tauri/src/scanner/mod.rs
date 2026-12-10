@@ -7,7 +7,7 @@ mod types;
 
 use std::path::Path; // Location the user dropped
 
-pub use types::{ScanError, ScanReport}; // Result shapes used by the Tauri command
+pub use types::{ExecutableRole, ScanError, ScanReport}; // Result shapes used by the library and the Tauri commands
 
 // CONSTANTS
 const DISC_IMAGE_EXTENSIONS: [&str; 8] = ["iso", "bin", "cue", "mdf", "mds", "nrg", "ccd", "img"];

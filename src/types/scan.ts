@@ -86,6 +86,8 @@ export type SkippedFile = {
 
 export type ScanReport = {
   root: string;
+  totalSizeBytes: number;
+  fileCount: number;
   mainExecutable: string | null;
   executables: ExecutableReport[];
   existingChanges: ExistingChange[];

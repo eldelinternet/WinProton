@@ -10,6 +10,7 @@ import type { ExecutableReport, ScanReport } from '../types/scan'; // Shape of t
 
 // CONSTANTS
 const BYTES_PER_MEGABYTE = 1024 * 1024;
+const BYTES_PER_GIGABYTE = 1024 * 1024 * 1024;
 
 // TYPES
 type ScanReportViewProps = {
@@ -17,8 +18,12 @@ type ScanReportViewProps = {
 };
 
 // FUNCTIONS
-// Formats a byte count as megabytes with one decimal
+// Formats a byte count as gigabytes from 1 GB up, otherwise as megabytes, with one decimal
 function formatSize(bytes: number): string {
+  if (bytes >= BYTES_PER_GIGABYTE) {
+    return `${(bytes / BYTES_PER_GIGABYTE).toFixed(1)} GB`;
+  }
+
   return `${(bytes / BYTES_PER_MEGABYTE).toFixed(1)} MB`;
 }
 
@@ -40,8 +45,8 @@ function VersionLine({ executable }: { executable: ExecutableReport }) {
   return <p className="muted">{parts.join(' · ')}</p>;
 }
 
-// Technical details of the main executable
-function MainExecutable({ executable }: { executable: ExecutableReport }) {
+// Technical details of the main executable, with the size of the whole game folder
+function MainExecutable({ executable, report }: { executable: ExecutableReport; report: ScanReport }) {
   return (
     <section className="card">
       <h2>Ejecutable principal</h2>
@@ -68,7 +73,9 @@ function MainExecutable({ executable }: { executable: ExecutableReport }) {
         <dd>{executable.usesGamesForWindowsLive ? 'Sí' : 'No'}</dd>
 
         <dt>Tamaño</dt>
-        <dd>{formatSize(executable.sizeBytes)}</dd>
+        <dd>
+          {formatSize(report.totalSizeBytes)} ({report.fileCount.toLocaleString('es-MX')} archivos)
+        </dd>
       </dl>
     </section>
   );
@@ -172,7 +179,7 @@ export function ScanReportView({ report }: ScanReportViewProps) {
     <div className="report">
       <p className="path root">{report.root}</p>
       {main ? (
-        <MainExecutable executable={main} />
+        <MainExecutable executable={main} report={report} />
       ) : (
         <section className="card warning">No se encontró un ejecutable de juego en esta carpeta.</section>
       )}

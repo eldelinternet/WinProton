@@ -165,7 +165,9 @@ pub struct SkippedFile {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ScanReport {
-    pub root: String,                    // Folder that was scanned
+    pub root: String,          // Folder that was scanned
+    pub total_size_bytes: u64, // Every file in the folder, up to the depth limit
+    pub file_count: u64,
     pub main_executable: Option<String>, // Most likely game executable, relative to root
     pub executables: Vec<ExecutableReport>,
     pub existing_changes: Vec<ExistingChange>,
