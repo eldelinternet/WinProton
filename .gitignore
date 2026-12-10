@@ -22,3 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Game files and disc images must never be committed
+*.iso
+*.bin
+*.cue
+*.mdf
+*.mds
+*.nrg
+*.ccd
+*.img
+*_Repack*/
+/games/
