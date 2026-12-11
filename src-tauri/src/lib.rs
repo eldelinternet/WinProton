@@ -1,4 +1,5 @@
 mod commands; // Functions the interface can call
+pub mod icons; // Icons embedded in game executables
 mod library; // Library folders and registered games
 mod paths; // Location of C:\WinProton
 pub mod scanner; // Reads game folders and executables
@@ -22,6 +23,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::scan_path,
+            commands::executable_icon,
             commands::list_library_folders,
             commands::add_library_folder,
             commands::remove_library_folder,
