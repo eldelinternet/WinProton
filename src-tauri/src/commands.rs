@@ -4,6 +4,7 @@ use std::path::Path; // Turning paths from the interface into filesystem paths
 
 use tauri::State; // Access to the shared library
 
+use crate::icons::{self, GameIcon}; // Icons embedded in executables
 use crate::library::{AddedGame, Game, Library, LibraryError, LibraryFolder}; // Library operations and shapes
 use crate::scanner::{self, ScanError, ScanReport}; // Folder and executable scanning
 
@@ -71,4 +72,13 @@ pub async fn add_game(
 #[tauri::command]
 pub fn remove_game(library: State<'_, Library>, id: i64) -> Result<(), LibraryError> {
     library.remove_game(id)
+}
+
+/// Extracts the icon of an executable; None when it has none.
+#[tauri::command]
+pub async fn executable_icon(path: String) -> Option<GameIcon> {
+    tauri::async_runtime::spawn_blocking(move || icons::executable_icon(Path::new(&path)))
+        .await
+        .ok()
+        .flatten()
 }
