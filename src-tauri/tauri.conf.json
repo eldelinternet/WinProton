@@ -13,8 +13,10 @@
     "windows": [
       {
         "title": "WinProton",
-        "width": 960,
-        "height": 720
+        "width": 1180,
+        "minWidth": 940,
+        "height": 760,
+        "minHeight": 600
       }
     ],
     "security": {
