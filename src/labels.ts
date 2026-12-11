@@ -53,14 +53,36 @@ export const EXISTING_CHANGE_LABELS: Record<ExistingChangeKind, string> = {
   Unknown: 'Biblioteca desconocida',
 };
 
-export const SUGGESTION_LABELS: Record<SuggestionKind, string> = {
-  Dxvk: 'DXVK: traduce Direct3D a Vulkan para mejor rendimiento y compatibilidad',
-  DgVoodoo2: 'dgVoodoo2: hace funcionar DirectDraw, Direct3D antiguo y Glide',
-  WineVdm: 'WineVDM: ejecuta programas de 16 bits en Windows de 64 bits',
-  XLiveLess: 'XLiveLess: reemplaza Games for Windows LIVE, que ya no funciona',
-  LargeAddressAware: 'Parche de 4 GB: deja que el juego use más memoria',
-  OutOfScope: 'Es un programa de MS-DOS: usa DOSBox',
-  CopyProtection: 'Protección anticopia de disco: Windows 10/11 ya no la soporta y puede impedir que el juego abra',
+// Title and one-line explanation of each change WinProton recommends
+export const SUGGESTION_TEXTS: Record<SuggestionKind, { title: string; description: string }> = {
+  Dxvk: {
+    title: 'DXVK',
+    description: 'Traduce Direct3D a Vulkan: mejor rendimiento y menos errores gráficos.',
+  },
+  DgVoodoo2: {
+    title: 'dgVoodoo2',
+    description: 'Hace funcionar DirectDraw, Direct3D antiguo y Glide en tarjetas modernas.',
+  },
+  WineVdm: {
+    title: 'WineVDM',
+    description: 'Ejecuta programas de 16 bits, que Windows de 64 bits ya no abre.',
+  },
+  XLiveLess: {
+    title: 'XLiveLess',
+    description: 'Reemplaza Games for Windows LIVE, un servicio que ya no existe.',
+  },
+  LargeAddressAware: {
+    title: 'Parche de 4 GB',
+    description: 'Deja que el juego use hasta 4 GB de memoria en vez de 2 GB.',
+  },
+  OutOfScope: {
+    title: 'Programa de MS-DOS',
+    description: 'WinProton no ejecuta programas de MS-DOS. Usa DOSBox.',
+  },
+  CopyProtection: {
+    title: 'Protección de disco',
+    description: 'Windows 10/11 ya no soporta esta protección y puede impedir que el juego abra.',
+  },
 };
 
 export const SCAN_ERROR_LABELS: Record<ScanError['kind'], string> = {
